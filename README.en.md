@@ -4,10 +4,10 @@ An extension I wrote for myself to filter Bilibili. Add a few keywords and the v
 
 Manifest V3, works in Edge and Chrome, plain JavaScript with no runtime dependencies.
 
-![version](https://img.shields.io/badge/version-1.8.0%20beta-orange)
+![version](https://img.shields.io/badge/version-1.9.0-orange)
 ![browser](https://img.shields.io/badge/Edge%20%7C%20Chrome-Chromium-00aeec)
 [![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-00aeec)](https://microsoftedge.microsoft.com/addons/detail/mnedaofgbbcdgpoobimgbceabkchkaif)
-![tests](https://img.shields.io/badge/tests-383%20passed-brightgreen)
+![tests](https://img.shields.io/badge/tests-384%20passed-brightgreen)
 
 ---
 
@@ -135,7 +135,7 @@ npm install
 npm test
 ```
 
-383 checks covering the blocking logic, category detection, both hiding behaviours, the home-page ad and the playback-page ad slots, the SSR hydration gate, the settings page's theme following, the settings pages and the background stats.
+384 checks covering the blocking logic, category detection, both hiding behaviours, the home-page ad and the playback-page ad slots, the SSR hydration gate, the settings page's theme following, the settings pages and the background stats.
 
 The mock DOM and its sizes were measured on the real site (utility-class structures like `.floor-card-inner > .cover-container + .pb-16.px-12 > p.title`, the `.vui_carousel` banner, the 0×0 hidden links inside `.palette-button-inner`, and so on).
 
@@ -172,6 +172,14 @@ Bilibili is a single-page app, so scrolling and navigating re-render cards. The 
 ## Changelog
 
 Newest first. This is what changed and why — including the parts I got wrong.
+
+### 1.9.0
+
+**Stable release: only trims two explanatory lines from the in-page floating panel; behaviour is identical to 1.8.0 beta.**
+
+Removed the panel lines "首页右下角的悬浮广告卡与首次打开时的广告弹窗；不碰顶部轮播横幅，也不碰分区推广卡" and "播放器页面：把广告位整块收掉（不盖遮罩），不碰播放器、弹幕与顶栏"; only the switch labels remain. **The full settings page and the toolbar popup are unchanged**, and so are the behaviour, defaults and blocking scope.
+
+Version moved from 1.8.0 beta to the stable 1.9.0; checks 383 → 384 (one new regression for the panel copy).
 
 ### 1.8.0 (beta)
 

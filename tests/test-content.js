@@ -488,6 +488,11 @@ async function main() {
   await sleep(140);
   check('再点一下开回来', (store.sync.bfSettings || {}).blockHomeAd === true);
   check('面板包含「屏蔽播放器页面的广告」开关', !!(shadow && shadow.getElementById('bf-player-ad')));
+  check('悬浮面板只保留开关标题，两条说明文案已移除',
+    shadow.textContent.indexOf('首页右下角的悬浮广告卡') === -1 &&
+    shadow.textContent.indexOf('播放器页面：把广告位整块收掉') === -1 &&
+    shadow.textContent.indexOf('首页广告屏蔽（不包含横幅和推广）') !== -1 &&
+    shadow.textContent.indexOf('屏蔽播放器页面的广告') !== -1);
   check('面板里播放器页面广告开关默认是打开的',
     !!(shadow && shadow.getElementById('bf-player-ad').classList.contains('is-on')));
   shadow.getElementById('bf-player-ad').click();

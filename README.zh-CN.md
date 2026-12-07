@@ -4,10 +4,10 @@
 
 Manifest V3，Edge 和 Chrome 都能装，纯 JavaScript，没有运行时依赖。
 
-![version](https://img.shields.io/badge/version-1.8.0%20beta-orange)
+![version](https://img.shields.io/badge/version-1.9.0-orange)
 ![browser](https://img.shields.io/badge/Edge%20%7C%20Chrome-Chromium-00aeec)
 [![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-00aeec)](https://microsoftedge.microsoft.com/addons/detail/mnedaofgbbcdgpoobimgbceabkchkaif)
-![tests](https://img.shields.io/badge/tests-383%20passed-brightgreen)
+![tests](https://img.shields.io/badge/tests-384%20passed-brightgreen)
 
 ---
 
@@ -135,7 +135,7 @@ npm install
 npm test
 ```
 
-一共 383 项校验，覆盖屏蔽逻辑、分区识别、两种隐藏行为、首页广告与播放器页广告位屏蔽、SSR 水合闸门、完整设置页的主题跟随、设置页交互和后台统计。
+一共 384 项校验，覆盖屏蔽逻辑、分区识别、两种隐藏行为、首页广告与播放器页广告位屏蔽、SSR 水合闸门、完整设置页的主题跟随、设置页交互和后台统计。
 
 测试里的模拟 DOM 和尺寸都是从真实页面上量出来的（`.floor-card-inner > .cover-container + .pb-16.px-12 > p.title` 这种工具类结构、`.vui_carousel` 包裹的轮播、`.palette-button-inner` 里 0×0 的隐藏链接等等）。
 
@@ -172,6 +172,14 @@ B 站是单页应用，滚动和切页会让卡片重新渲染，所以统计的
 ## 更新记录
 
 按时间倒序。这里记的是每次改了什么、为什么改，包括我自己搞错的地方。
+
+### 1.9.0
+
+**正式版：只精简页面内悬浮面板的两条说明文案，功能与 1.8.0 beta 相同。**
+
+删掉悬浮面板里「首页右下角的悬浮广告卡与首次打开时的广告弹窗；不碰顶部轮播横幅，也不碰分区推广卡」和「播放器页面：把广告位整块收掉（不盖遮罩），不碰播放器、弹幕与顶栏」两行说明，只保留开关标题本身。**完整设置页和工具栏弹窗的文案没有动**，功能、默认值和屏蔽范围也都没有变。
+
+版本号从 1.8.0 beta 转为 1.9.0 正式版；用例 383 → 384（新增一条悬浮面板文案回归）。
 
 ### 1.8.0（beta）
 
