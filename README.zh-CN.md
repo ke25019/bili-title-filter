@@ -4,10 +4,10 @@
 
 Manifest V3，Edge 和 Chrome 都能装，纯 JavaScript，没有运行时依赖。
 
-![version](https://img.shields.io/badge/version-1.7.4-orange)
+![version](https://img.shields.io/badge/version-1.8.0%20beta-orange)
 ![browser](https://img.shields.io/badge/Edge%20%7C%20Chrome-Chromium-00aeec)
 [![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-00aeec)](https://microsoftedge.microsoft.com/addons/detail/mnedaofgbbcdgpoobimgbceabkchkaif)
-![tests](https://img.shields.io/badge/tests-349%20passed-brightgreen)
+![tests](https://img.shields.io/badge/tests-383%20passed-brightgreen)
 
 ---
 
@@ -75,6 +75,8 @@ Chrome 目前只能走方式二，把上面的 `edge://extensions/` 换成 `chro
 
 首页顶部那个大轮播横幅是单独一个开关（默认关着）：打开后整块直接隐藏，**不跟随「整体遮蔽 / 完全隐藏」的屏蔽方式**——横幅不是视频卡片，盖一块说明没有意义。它只作用于首页那一块，跟上面的勾选互不影响。
 
+首页右下角新出现的悬浮广告卡、以及首次打开时弹出的广告弹窗，也有单独一个开关——「首页广告屏蔽（不包含横幅和推广）」，**默认开启**。它只收这几块广告（`.adcard` / `.palette-button-adcard` / 关闭卡片后留在右侧的 `.btn-ad` 小按钮），**不包含**顶部轮播横幅，也**不包含**上面那些分区推广卡；页面内面板、工具栏弹窗和完整设置页三处都能改。实现上只是在 `<html>` 上挂一个 `bf-home-ad` 类，由 CSS 直接 `display:none`，所以 B 站后插入或重渲染广告节点也挡得住，关掉开关立刻恢复。
+
 播放页上的广告位有单独一个开关 ——「屏蔽播放器页面的广告」，**默认开启**，页面内面板和设置页都能改：打开后把播放页的广告位整块收掉 —— 播放器下方那条横幅、右栏广告卡、右栏推荐流里的推广卡（实测 `.video-page-special-card-small`）、播放器活动横幅（实测 `.inside-wrp`），**一律完全屏蔽，不盖遮罩**（播放页的广告用不上"为什么被屏蔽"的说明，而遮罩在这一页反复出事）。它只作用于广告位本体，**不碰播放器、弹幕面板和顶栏**。关掉它，播放页就完全回到原样。
 
 识别分区卡片这件事我没有写死某一个 class，判断顺序是：
@@ -133,7 +135,7 @@ npm install
 npm test
 ```
 
-一共 349 项校验，覆盖屏蔽逻辑、分区识别、两种隐藏行为、播放器页广告位屏蔽、SSR 水合闸门、完整设置页的主题跟随、设置页交互和后台统计。
+一共 383 项校验，覆盖屏蔽逻辑、分区识别、两种隐藏行为、首页广告与播放器页广告位屏蔽、SSR 水合闸门、完整设置页的主题跟随、设置页交互和后台统计。
 
 测试里的模拟 DOM 和尺寸都是从真实页面上量出来的（`.floor-card-inner > .cover-container + .pb-16.px-12 > p.title` 这种工具类结构、`.vui_carousel` 包裹的轮播、`.palette-button-inner` 里 0×0 的隐藏链接等等）。
 
@@ -170,6 +172,20 @@ B 站是单页应用，滚动和切页会让卡片重新渲染，所以统计的
 ## 更新记录
 
 按时间倒序。这里记的是每次改了什么、为什么改，包括我自己搞错的地方。
+
+### 1.8.0（beta）
+
+**加掉 B 站新版首页右下角的悬浮广告，以及首次打开时弹出的广告弹窗。**
+
+B 站 2026-12 的新版首页多了一个 `.adcard` 固定层，里面是 `.palette-button-adcard.is-bottom`（右下角 360×180 的悬浮广告卡）；首次打开时还会出现同组件的 `.palette-button-adcard.pop-ad` 弹窗。点掉卡片上的 × 之后组件不会消失，而是在右侧竖排按钮里留下一个 40×40 的 `.btn-ad` 广告图标，鼠标移上去又会弹出 `.pop-ad` —— 所以这三块必须一起收。它们都不是视频卡片，原来的卡片扫描和分区开关都碰不到。
+
+现在新增一个独立开关「**首页广告屏蔽（不包含横幅和推广）**」，**默认开启**，页面内面板、工具栏弹窗、完整设置页三处都能改。打开后只在首页给 `<html>` 挂一个 `bf-home-ad` 类，由 content.css 把 `.adcard`、`.palette-button-adcard` 和 `.fixed-card .btn-ad` 整块 `display:none`，**不盖遮罩、不影响页面布局**。它**不包含**顶部轮播横幅（`blockBanner`）和分区推广卡（`blockTypes`），三套开关互不影响；关掉总开关时它也会跟着失效。
+
+为什么用「`<html>` 上的类 + CSS」而不是逐个节点打标：B 站随时会重渲染广告组件，CSS 规则挂在那里就不怕节点被换掉；而且只加类、不插子节点，水合前挂上也不会影响 B 站的 SSR。CSS 只认 `.adcard` / `.palette-button-adcard` / `.fixed-card .btn-ad` 这几个专属选择器，**没有**往上收 `.fixed-card` / `.palette-button-wrap` —— 那个 wrap 里还装着「稍后再看」「换一换」「回到顶部」等正常按钮，收多了会误伤。
+
+真机验证：独立无头 Edge 里以「先装扩展、再访问 B 站」的顺序打开首页，页面上确实存在 `.adcard`（`adcardCount=1`），开启开关后它的计算样式是 `display:none`，`<html class="bf-home-ad">` 也在；把类摘掉后立刻恢复成 `display:block`。
+
+用例 349 → 383（内容 227 → 249、界面 99 → 110、后台 23 → 24；新增：真实 `.adcard` / `.palette-button-adcard` / `.btn-ad` 结构、默认开启与三处开关、关闭后恢复、总开关联动、非首页不生效、不连带横幅和分区推广、CSS 规则作用域）。
 
 ### 1.7.4
 

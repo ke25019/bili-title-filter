@@ -112,6 +112,23 @@
     '.bili-header__banner';
 
   /**
+   * 首页广告（2026-12 新版首页）：
+   *   .adcard                              固定全屏层，里面放右下角悬浮广告卡
+   *   .palette-button-adcard               广告卡本体（is-bottom = 右下角常驻；pop-ad = 首次打开的弹窗）
+   *
+   * 实测结构：
+   *   <div class="adcard">
+   *     <div class="fixed-card-inner">
+   *       <div class="palette-button-adcard is-bottom" style="left: 981px">…</div>
+   *     </div>
+   *   </div>
+   * 首次打开时的弹窗是另一棵树里的 .palette-button-adcard.pop-ad（在 .fixed-card 内）；
+   * 关闭卡片后右侧还会留下一个 40×40 的 .btn-ad 广告图标（连接线是 .line）。
+   * 这几块都只由「首页广告屏蔽」这一个开关负责，和顶部轮播、分区推广卡互不影响。
+   */
+  var HOME_AD_CLASS = 'bf-home-ad';
+
+  /**
    * 播放器页面上的广告位（全部为实测值）：
    *   #slide_ad / .slide-ad-exp            贴片横幅广告位
    *   .ad-report.left-banner               播放器下方那条横幅（实测 <a class="ad-report strip-ad left-banner">，880×73）
@@ -900,6 +917,33 @@
   }
 
   /**
+   * 首页广告屏蔽（独立开关，默认开启）：
+   * 收掉 2026-12 新版首页右下角的悬浮广告卡，以及首次打开时的广告弹窗。
+   *
+   * 只给 <html> 挂一个开关类，真正的隐藏交给 content.css 里 `html.bf-home-ad` 那组规则。
+   * 这样 B 站后插入 / 重渲染 .adcard 时也会被 CSS 直接挡住，不需要追着节点打标记；
+   * 关掉开关只要摘掉 <html> 上的类，页面立刻恢复。
+   *
+   * 边界（按用户要求）：
+   *   - 只在首页生效，不碰搜索页 / 播放页 / UP 主页；
+   *   - 不碰顶部轮播横幅（blockBanner）与分区推广卡（blockTypes）。
+   */
+  function isHomePage() {
+    var host = (location.hostname || '').toLowerCase();
+    var path = (location.pathname || '').toLowerCase();
+    return (host === 'www.bilibili.com' || host === 'bilibili.com') &&
+      (path === '/' || path === '/index.html');
+  }
+
+  function applyHomeAdBlock() {
+    var want = !!settings.enabled &&
+      settings.blockHomeAd !== false &&
+      isHomePage() &&
+      shouldBlockOnThisPage();
+    toggleClass(document.documentElement, HOME_AD_CLASS, want);
+  }
+
+  /**
    * 播放器页面屏蔽（独立开关，默认开启）：收掉播放器下方的横幅广告位。
    *
    * 与首页轮播横幅同一个思路：**不跟随「整体遮蔽 / 完全隐藏」** —— 广告位不是视频卡片，
@@ -1556,6 +1600,7 @@
     if (force || now - lastSectionScanAt > 800) {
       lastSectionScanAt = now;
       try { applyBannerBlock(); } catch (err) { log('轮播横幅处理失败：', err && err.message); }
+      try { applyHomeAdBlock(); } catch (err) { log('首页广告处理失败：', err && err.message); }
       try { applyPlayerAdBlock(); } catch (err) { log('播放器广告处理失败：', err && err.message); }
       try { applyPlaceholderCollapse(); } catch (err) { log('占位项处理失败：', err && err.message); }
     }
@@ -1936,6 +1981,11 @@
     '          <button class="bf-switch bf-switch--sm" id="bf-banner" type="button" role="switch"></button>',
     '        </div>',
     '        <div class="bf-subrow">',
+    '          <span>首页广告屏蔽（不包含横幅和推广）</span>',
+    '          <button class="bf-switch bf-switch--sm" id="bf-home-ad" type="button" role="switch"></button>',
+    '        </div>',
+    '        <div class="bf-hint">首页右下角的悬浮广告卡与首次打开时的广告弹窗；不碰顶部轮播横幅，也不碰分区推广卡</div>',
+    '        <div class="bf-subrow">',
     '          <span>屏蔽播放器页面的广告</span>',
     '          <button class="bf-switch bf-switch--sm" id="bf-player-ad" type="button" role="switch"></button>',
     '        </div>',
@@ -2226,6 +2276,11 @@
       updateSettings({ blockBanner: !settings.blockBanner });
     });
 
+    // 首页广告：独立开关（默认开），只收右下角悬浮广告卡与首次打开的广告弹窗
+    shadow.getElementById('bf-home-ad').addEventListener('click', function () {
+      updateSettings({ blockHomeAd: settings.blockHomeAd === false });
+    });
+
     // 播放器页面广告位：独立开关（默认开），整块收掉、不盖遮罩
     shadow.getElementById('bf-player-ad').addEventListener('click', function () {
       updateSettings({ blockPlayerAd: settings.blockPlayerAd === false });
@@ -2359,6 +2414,12 @@
     bannerBtn.classList.toggle('is-on', !!settings.blockBanner);
     bannerBtn.setAttribute('aria-checked', settings.blockBanner ? 'true' : 'false');
 
+    // 首页广告：默认开启，所以判据是 !== false
+    var homeAdBtn = shadow.getElementById('bf-home-ad');
+    var homeAdOn = settings.blockHomeAd !== false;
+    homeAdBtn.classList.toggle('is-on', homeAdOn);
+    homeAdBtn.setAttribute('aria-checked', homeAdOn ? 'true' : 'false');
+
     // 播放器页面广告位：默认开启，所以判据是 !== false
     var playerAdBtn = shadow.getElementById('bf-player-ad');
     var playerAdOn = settings.blockPlayerAd !== false;
@@ -2390,6 +2451,9 @@
     var stored = await storageGet('sync', 'bfSettings');
     settings = normalize(stored.bfSettings);
     rebuildMatcher();
+    // 首页广告是纯 CSS 开关，不插 DOM 子节点，水合前挂上也不会影响 B 站 SSR。
+    // 提前挂可以少闪一下：广告节点一出现就被 display:none 挡住。
+    try { applyHomeAdBlock(); } catch (e) { /* ignore */ }
 
     var pos = await storageGet('local', 'bfButtonPos');
     if (pos && pos.bfButtonPos && isFinite(pos.bfButtonPos.left) && isFinite(pos.bfButtonPos.top)) {
@@ -2475,6 +2539,10 @@
         scanPromoFloors();
       }
     }
+
+    // 首页广告开关：只切 <html> 上的类，成本极低；放进 tick 是为了兜住
+    // B 站整块重渲染 / SPA 切页后没有任何 mutation 可依赖的情况。
+    try { applyHomeAdBlock(); } catch (e) { /* ignore */ }
 
     // 完全隐藏模式下定期复核：占位项被真实内容填充后要能自动恢复。
     // 节流到 ~2.5s，避免每次轮询都重新计算（变更防抖回调里已经会即时复核）

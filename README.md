@@ -1,10 +1,10 @@
 # B站屏蔽助手 · BiliTitleFilter
 
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm_Noncommercial-orange.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
-![version](https://img.shields.io/badge/version-1.7.4-orange)
+![version](https://img.shields.io/badge/version-1.8.0%20beta-orange)
 ![browser](https://img.shields.io/badge/Edge%20%7C%20Chrome-Chromium-00aeec)
 [![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-00aeec)](https://microsoftedge.microsoft.com/addons/detail/mnedaofgbbcdgpoobimgbceabkchkaif)
-![tests](https://img.shields.io/badge/tests-349%20passed-brightgreen)
+![tests](https://img.shields.io/badge/tests-383%20passed-brightgreen)
 
 一个 B 站网页端扩展：给不想看的视频标题加几个关键词，它们就从页面上消失；也能按分区屏蔽直播、番剧这类推广内容。
 
@@ -45,6 +45,7 @@ Questions, broken blocks and feature ideas all go to [Discussions](https://githu
 - 两种效果：整体遮蔽（封面标题合成一块，鼠标悬停能看）和完全隐藏（默认保留原位置，页面不重排）
 - UP 白名单：名单里的 UP 不会被屏蔽（按 UP 名字）
 - 18 类分区推广可以整类屏蔽（番剧、国创、综艺、电影这些是分开的），另有「其他推广」兜底，以及一个单独的开关用来屏蔽首页顶部的大轮播横幅
+- **首页广告屏蔽**（默认开启，三处都有开关）：收掉首页右下角的悬浮广告卡和首次打开时的广告弹窗，不包含轮播横幅和分区推广
 - **播放器页面屏蔽**（默认开启，页面内面板里也有这个开关）：一键收掉播放页的广告位 —— 播放器下方的横幅、右栏广告卡、右栏推荐流里的推广卡、播放器活动横幅，都是整块移除、不盖遮罩；只收广告位本体，不碰播放器、弹幕与顶栏
 - B 站页面里有一个可以拖着走的悬浮面板
 - 跟随 B 站深色模式
@@ -55,6 +56,7 @@ Questions, broken blocks and feature ideas all go to [Discussions](https://githu
 - Two styles: mask (cover and title merged into one block, reveals on hover) and hide (keeps the slot by default, so the page doesn't reflow)
 - An uploader whitelist: uploaders on it are never blocked (by name)
 - Eighteen promo categories, each with its own switch (anime, Chinese animation, variety shows and movies are separate), an "other promos" catch-all, and a separate switch that blocks the home-page carousel banner
+- **Home-page ad blocking** (on by default, switch in all three places): removes the bottom-right floating ad card and the first-visit ad popup, without touching the carousel or category promos
 - **Playback-page blocking** (on by default, with a switch in the in-page panel too): one click removes the ad slots on video pages — the banner below the player, the right-column ad card, the promo card in the right-hand recommendation list and the player activity banner — all removed outright with no mask; only the slots themselves, never the player, danmaku or header
 - A draggable panel inside the page
 - Follows Bilibili's dark mode

@@ -172,6 +172,22 @@ html.bf-banner .recommended-container_floor-aside .container > .feed-card {
   margin-top: 0 !important;
 }
 
+/* ---------- 首页广告：右下角悬浮卡 + 首次打开的广告弹窗 + 关闭后的小广告按钮 ----------
+   B 站 2026-12 新版首页在 .adcard 固定层里放了一块 .palette-button-adcard.is-bottom
+   （右下角 360×180 的悬浮广告卡）；首次打开时还会出现同组件的 .palette-button-adcard.pop-ad。
+   点关闭后组件不会消失，而是在右侧竖排按钮里留下一个 40×40 的 .btn-ad 广告图标，
+   鼠标移上去又会弹出 .pop-ad —— 所以这三块必须一起收掉，否则"关掉卡片"之后广告按钮还在。
+
+   只认专属类名，不向上收 .fixed-card / .palette-button-wrap：
+   那个 wrap 里还装着「稍后再看」「换一换」「回到顶部」等正常按钮，收多了会误伤。
+   开关类挂在 <html> 上，B 站后插入 / 重渲染广告节点时 CSS 仍然生效。 */
+html.bf-home-ad .adcard,
+html.bf-home-ad .palette-button-adcard,
+html.bf-home-ad .fixed-card .btn-ad,
+html.bf-home-ad .fixed-card .line {
+  display: none !important;
+}
+
 /* ---------- 播放器页面：广告位整块收掉（独立开关，默认开启） ----------
    一律**完全屏蔽**（display:none），不盖遮罩 —— 播放器页面的广告用不上"为什么被屏蔽"的说明，
    而且 1.5.1~1.5.8 那条线的遮罩在这一页反复出事（缩成一条细线、把弹幕列表一起盖住、遮到顶栏）。

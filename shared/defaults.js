@@ -221,6 +221,15 @@
     blockBanner: false,
 
     /**
+     * 首页广告屏蔽（独立开关，**默认开启**）。
+     * 2026-12 新版首页右下角多了一块悬浮广告卡（.adcard > .palette-button-adcard.is-bottom），
+     * 首次打开还会弹一个同组件的广告弹窗（.palette-button-adcard.pop-ad），
+     * 关掉卡片后右侧还会留一个 .btn-ad 小广告按钮。
+     * 这个开关只收这几块广告，**不包含**顶部轮播横幅（blockBanner）和分区推广卡（blockTypes）。
+     */
+    blockHomeAd: true,
+
+    /**
      * 播放器页面屏蔽（独立开关，**默认开启**）。
      * 目前覆盖播放页播放器下方的横幅广告位（实测 #slide_ad.slide-ad-exp）。
      * 与「广告」分区开关相互独立：那个管卡片，这个管播放器页面上的广告位。

@@ -109,6 +109,12 @@
     var bannerBtn = $('banner');
     bannerBtn.classList.toggle('is-on', !!settings.blockBanner);
     bannerBtn.setAttribute('aria-checked', settings.blockBanner ? 'true' : 'false');
+
+    // 首页广告：默认开启，所以判据是 !== false
+    var homeAdBtn = $('home-ad');
+    var homeAdOn = settings.blockHomeAd !== false;
+    homeAdBtn.classList.toggle('is-on', homeAdOn);
+    homeAdBtn.setAttribute('aria-checked', homeAdOn ? 'true' : 'false');
   }
 
   function addKeyword() {
@@ -165,6 +171,11 @@
     // 首页顶部的大轮播横幅：独立开关
     $('banner').addEventListener('click', function () {
       save({ blockBanner: !settings.blockBanner });
+    });
+
+    // 首页广告：独立开关（默认开），只收右下角悬浮广告卡与首次打开的广告弹窗
+    $('home-ad').addEventListener('click', function () {
+      save({ blockHomeAd: settings.blockHomeAd === false });
     });
 
     $('open-options').addEventListener('click', function () {

@@ -10,6 +10,9 @@ pnpm-lock.yaml
 dist/
 build/
 
+# 真实浏览器验证产物（截图 / 下载的前端资源）
+.bf-browser/
+
 # 编辑器与系统
 .vscode/
 .idea/

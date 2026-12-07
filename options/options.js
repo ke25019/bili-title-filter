@@ -245,6 +245,9 @@
     });
     var banner = $('block-banner');
     if (banner) banner.checked = !!settings.blockBanner;
+    // 首页广告：默认开启，所以判据是 !== false
+    var homeAd = $('block-home-ad');
+    if (homeAd) homeAd.checked = settings.blockHomeAd !== false;
     // 播放器页面屏蔽：默认开启，所以判据是 !== false，不能用 !!
     var playerAd = $('block-player-ad');
     if (playerAd) playerAd.checked = settings.blockPlayerAd !== false;
@@ -387,6 +390,11 @@
     $('block-banner').addEventListener('change', function () {
       save({ blockBanner: $('block-banner').checked }, true);
       toast($('block-banner').checked ? '已屏蔽首页顶部轮播横幅' : '已恢复显示首页顶部轮播横幅');
+    });
+
+    $('block-home-ad').addEventListener('change', function () {
+      save({ blockHomeAd: $('block-home-ad').checked }, true);
+      toast($('block-home-ad').checked ? '已开启首页广告屏蔽' : '已关闭首页广告屏蔽');
     });
 
     $('block-player-ad').addEventListener('change', function () {

@@ -325,6 +325,29 @@ const HTML = `<!DOCTYPE html><html><head><style id="page-style">#swipeSlot{displ
         </div>
       </div>
     </div>
+    <!-- 2026-12 新版首页广告（DOM 照抄真实页面）：
+         右下角常驻悬浮卡是 .adcard > .fixed-card-inner > .palette-button-adcard.is-bottom；
+         首次打开时的弹窗是另一棵树里的 .palette-button-adcard.pop-ad（在 .fixed-card 内）。
+         这两块都只能由「首页广告屏蔽」开关收掉，不能连带顶部轮播 / 分区推广。 -->
+    <div class="adcard" id="homeAd" data-w="1401" data-h="808">
+      <div class="fixed-card-inner" data-w="1401" data-h="808">
+        <div class="palette-button-adcard is-bottom" id="homeAdCard" data-w="360" data-h="180" style="left:981px">
+          <picture class="v-img ad-img"><img src="ad.png" alt="card"></picture>
+          <svg class="exit-icon" viewBox="0 0 24 24"></svg>
+          <div class="detail-button">查看详情</div>
+        </div>
+      </div>
+    </div>
+    <div class="fixed-card is-bottom" id="homeAdPopWrap">
+      <div class="palette-button-adcard pop-ad" id="homeAdPop" data-w="360" data-h="180">
+        <picture class="v-img ad-img"><img src="ad.png" alt="hovercard"></picture>
+        <div class="detail-button">查看详情</div>
+      </div>
+      <div class="btn-ad" id="homeAdBtn" data-w="40" data-h="40">
+        <picture class="v-img ad-img"><img src="ad-icon.png" alt="icon"></picture>
+      </div>
+      <div class="line" id="homeAdLine"></div>
+    </div>
   </main>
 </body></html>`;
 
@@ -453,6 +476,17 @@ async function main() {
   check('面板包含 18 种分区选项', !!(shadow && shadow.querySelectorAll('.bf-type').length === 18),
     shadow ? shadow.querySelectorAll('.bf-type').length : 'n/a');
   check('面板包含「屏蔽首页顶部轮播横幅」开关', !!(shadow && shadow.getElementById('bf-banner')));
+  check('面板包含「首页广告屏蔽（不包含横幅和推广）」开关', !!(shadow && shadow.getElementById('bf-home-ad')));
+  check('面板里首页广告开关默认是打开的',
+    !!(shadow && shadow.getElementById('bf-home-ad').classList.contains('is-on')));
+  shadow.getElementById('bf-home-ad').click();
+  await sleep(140);
+  check('面板里点一下能关掉首页广告屏蔽', (store.sync.bfSettings || {}).blockHomeAd === false,
+    JSON.stringify((store.sync.bfSettings || {}).blockHomeAd));
+  check('关掉后首页广告开关不再是选中态', !shadow.getElementById('bf-home-ad').classList.contains('is-on'));
+  shadow.getElementById('bf-home-ad').click();
+  await sleep(140);
+  check('再点一下开回来', (store.sync.bfSettings || {}).blockHomeAd === true);
   check('面板包含「屏蔽播放器页面的广告」开关', !!(shadow && shadow.getElementById('bf-player-ad')));
   check('面板里播放器页面广告开关默认是打开的',
     !!(shadow && shadow.getElementById('bf-player-ad').classList.contains('is-on')));
@@ -620,6 +654,61 @@ async function main() {
   await pushSettings({ blockBanner: false });
   await pushSettings({ mode: 'mask' });
   check('横幅开关与分区开关互不影响', !blocked('c4') && !blocked('c8'));
+
+  console.log('\n[9c] 首页广告屏蔽（独立开关，默认开启；不包含横幅和推广）');
+  const homeAdDisplay = () => win.getComputedStyle($('homeAd')).display;
+  const homeAdCardDisplay = () => win.getComputedStyle($('homeAdCard')).display;
+  const homeAdPopDisplay = () => win.getComputedStyle($('homeAdPop')).display;
+  const homeAdBtnDisplay = () => win.getComputedStyle($('homeAdBtn')).display;
+  const homeAdLineDisplay = () => win.getComputedStyle($('homeAdLine')).display;
+  check('默认开启：<html> 上带 .bf-home-ad', doc.documentElement.classList.contains('bf-home-ad'),
+    doc.documentElement.className);
+  check('右下角悬浮广告卡被完全隐藏', homeAdDisplay() === 'none' && homeAdCardDisplay() === 'none',
+    homeAdDisplay() + ' / ' + homeAdCardDisplay());
+  check('首次打开的广告弹窗也被完全隐藏', homeAdPopDisplay() === 'none', homeAdPopDisplay());
+  check('关闭卡片后右侧的小广告按钮（.btn-ad）和分隔线一起收掉',
+    homeAdBtnDisplay() === 'none' && homeAdLineDisplay() === 'none',
+    homeAdBtnDisplay() + ' / ' + homeAdLineDisplay());
+  check('广告是 display:none 直接收掉，不是盖遮罩',
+    !$('homeAd').querySelector('.bf-mask') && !$('homeAdCard').querySelector('.bf-mask'));
+  check('顶部轮播横幅没有被首页广告开关连带隐藏',
+    win.getComputedStyle($('bannerCarousel')).display !== 'none' &&
+    !$('bannerCarousel').classList.contains('bf-hide'),
+    $('bannerCarousel').className);
+  check('分区推广卡没有被首页广告开关连带隐藏', !blocked('c4'), $('c4').className);
+  check('CSS 规则限定在 html.bf-home-ad 下，且用 display:none',
+    /html\.bf-home-ad\s+\.adcard[^{]*\{[^}]*display:\s*none/.test(cssText) &&
+    /html\.bf-home-ad\s+\.palette-button-adcard[^{]*\{[^}]*display:\s*none/.test(cssText) &&
+    /html\.bf-home-ad\s+\.fixed-card\s+\.btn-ad[^{]*\{[^}]*display:\s*none/.test(cssText));
+
+  await pushSettings({ blockHomeAd: false });
+  check('关闭后 <html> 上的 .bf-home-ad 被摘掉', !doc.documentElement.classList.contains('bf-home-ad'),
+    doc.documentElement.className);
+  check('关闭后悬浮广告卡恢复显示', homeAdDisplay() !== 'none' && homeAdCardDisplay() !== 'none',
+    homeAdDisplay() + ' / ' + homeAdCardDisplay());
+  check('关闭后广告弹窗恢复显示', homeAdPopDisplay() !== 'none', homeAdPopDisplay());
+  check('关闭后右侧小广告按钮恢复显示', homeAdBtnDisplay() !== 'none', homeAdBtnDisplay());
+
+  await pushSettings({ blockHomeAd: true });
+  check('重新开启后再次隐藏', doc.documentElement.classList.contains('bf-home-ad') &&
+    homeAdDisplay() === 'none' && homeAdPopDisplay() === 'none' && homeAdBtnDisplay() === 'none');
+
+  await pushSettings({ enabled: false });
+  check('总开关关闭时首页广告也恢复显示',
+    !doc.documentElement.classList.contains('bf-home-ad') && homeAdDisplay() !== 'none');
+  await pushSettings({ enabled: true, blockHomeAd: true });
+  check('总开关恢复后首页广告重新隐藏',
+    doc.documentElement.classList.contains('bf-home-ad') && homeAdDisplay() === 'none');
+
+  dom.reconfigure({ url: 'https://search.bilibili.com/all?keyword=x' });
+  await pushSettings({ blockOnSearch: true, debug: true });
+  check('非首页（搜索结果页）不生效',
+    !doc.documentElement.classList.contains('bf-home-ad') && homeAdDisplay() !== 'none',
+    doc.documentElement.className + ' / ' + homeAdDisplay());
+  dom.reconfigure({ url: 'https://www.bilibili.com/' });
+  await pushSettings({ blockOnSearch: true, blockHomeAd: true, debug: false });
+  check('回到首页后恢复生效',
+    doc.documentElement.classList.contains('bf-home-ad') && homeAdDisplay() === 'none');
 
   console.log('\n[9b] 页面级开关：搜索结果页 / UP 个人主页 / 登录页');
   await pushSettings({ mode: 'mask', keywords: ['剧透'], whitelist: [], blockTypes: {}, blockOnSearch: true, blockOnSpace: false });

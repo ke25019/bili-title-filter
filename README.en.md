@@ -4,10 +4,10 @@ An extension I wrote for myself to filter Bilibili. Add a few keywords and the v
 
 Manifest V3, works in Edge and Chrome, plain JavaScript with no runtime dependencies.
 
-![version](https://img.shields.io/badge/version-1.7.4-orange)
+![version](https://img.shields.io/badge/version-1.8.0%20beta-orange)
 ![browser](https://img.shields.io/badge/Edge%20%7C%20Chrome-Chromium-00aeec)
 [![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-00aeec)](https://microsoftedge.microsoft.com/addons/detail/mnedaofgbbcdgpoobimgbceabkchkaif)
-![tests](https://img.shields.io/badge/tests-349%20passed-brightgreen)
+![tests](https://img.shields.io/badge/tests-383%20passed-brightgreen)
 
 ---
 
@@ -75,6 +75,8 @@ There's also an "other promos" catch-all for promo cards that don't fall into an
 
 The home-page carousel has its own switch (off by default). Turning it on hides the whole block outright - it does **not** follow the mask/hide mode, because a banner is not a video card and covering it with an explanation makes no sense. It only affects that one block on the home page and is independent of the checkboxes above.
 
+The new floating ad card in the bottom-right corner of the home page - plus the ad popup shown on first open - has its own switch: "**首页广告屏蔽（不包含横幅和推广）**" (home-page ad blocking, excluding the carousel and category promos), **on by default**. It removes only these ad components (`.adcard` / `.palette-button-adcard` / the small `.btn-ad` button left on the right after closing the card); it does **not** include the top carousel, and it does **not** include the category promo cards above. It is available in the in-page panel, the toolbar popup and the full settings page. Implementation-wise it just puts a `bf-home-ad` class on `<html>` and lets CSS apply `display:none`, so ads inserted or re-rendered later are still caught, and turning the switch off restores the page immediately.
+
 The ad slots on video pages have their own switch - "Block the ads on playback pages", **on by default**, available both in the in-page panel and on the settings page. It removes the playback page's ad slots outright - the banner below the player, the right-column ad card, the promo card in the right-hand recommendation list (measured: `.video-page-special-card-small`) and the player activity banner (measured: `.inside-wrp`) - **always removed entirely, never masked** (an explanation overlay is pointless on this page, and masks kept going wrong here). It only ever touches the slots themselves: the **player, the danmaku panel and the header are never affected**. Turn it off and the playback page goes back to exactly how it was.
 
 I didn't hard-code a single class for detecting promo cards. The order is:
@@ -133,7 +135,7 @@ npm install
 npm test
 ```
 
-349 checks covering the blocking logic, category detection, both hiding behaviours, the playback-page ad slots, the SSR hydration gate, the settings page's theme following, the settings pages and the background stats.
+383 checks covering the blocking logic, category detection, both hiding behaviours, the home-page ad and the playback-page ad slots, the SSR hydration gate, the settings page's theme following, the settings pages and the background stats.
 
 The mock DOM and its sizes were measured on the real site (utility-class structures like `.floor-card-inner > .cover-container + .pb-16.px-12 > p.title`, the `.vui_carousel` banner, the 0×0 hidden links inside `.palette-button-inner`, and so on).
 
@@ -170,6 +172,20 @@ Bilibili is a single-page app, so scrolling and navigating re-render cards. The 
 ## Changelog
 
 Newest first. This is what changed and why — including the parts I got wrong.
+
+### 1.8.0 (beta)
+
+**Blocked Bilibili's new home-page floating ad in the bottom-right corner, plus the ad popup shown on first open.**
+
+Bilibili's December 2026 home page added a fixed `.adcard` layer containing `.palette-button-adcard.is-bottom` - a 360×180 floating ad card in the bottom-right corner. The first visit also shows a popup from the same component, `.palette-button-adcard.pop-ad`. Closing the card with the × does not remove the component: it leaves a 40×40 `.btn-ad` ad icon in the right-hand button rail, and hovering it brings the `.pop-ad` back - so all three have to go. None of them is a video card, so the existing card scan and category switches never touched them.
+
+There is now an independent switch, "**首页广告屏蔽（不包含横幅和推广）**" (home-page ad blocking, excluding the carousel and category promos), **on by default**, available in the in-page panel, the toolbar popup and the full settings page. On the home page it just adds a `bf-home-ad` class to `<html>`, and content.css hides `.adcard`, `.palette-button-adcard` and `.fixed-card .btn-ad` with `display:none` - **no mask and no layout impact**. It does **not** include the top carousel (`blockBanner`) or the category promo cards (`blockTypes`); the three switches are independent. Turning the master switch off also disables it.
+
+Why "a class on `<html>` plus CSS" instead of marking nodes one by one: Bilibili re-renders the ad component whenever it likes, and a CSS rule keeps working even when the nodes are replaced. Adding only a class (no child nodes) is also safe before hydration, so it cannot disturb Bilibili's SSR. The CSS targets only the dedicated selectors `.adcard`, `.palette-button-adcard` and `.fixed-card .btn-ad`, and deliberately does **not** walk up to `.fixed-card` / `.palette-button-wrap` - that wrapper also holds the normal "watch later", "refresh" and "back to top" buttons, and hiding too much would break them.
+
+Verified on the real site: in an isolated headless Edge, with the extension installed before navigating to Bilibili, `.adcard` is present (`adcardCount=1`); with the switch on, its computed style is `display:none` and `<html class="bf-home-ad">` is set. Removing the class immediately brings it back as `display:block`.
+
+Checks 349 → 383 (content 227 → 249, UI 99 → 110, background 23 → 24; new: the real `.adcard` / `.palette-button-adcard` / `.btn-ad` structure, default-on and all three switches, restoring when turned off, master-switch interaction, no effect off the home page, no collateral hiding of the carousel or category promos, and the CSS rule's scope).
 
 ### 1.7.4
 

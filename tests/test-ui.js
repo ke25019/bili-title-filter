@@ -148,6 +148,20 @@ async function testPopup() {
   doc.getElementById('banner').click();
   await sleep(60);
   check('再次点击可关闭轮播横幅', store.sync.bfSettings.blockBanner === false);
+
+  // 首页广告开关（默认开启）
+  check('存在「首页广告屏蔽（不包含横幅和推广）」开关', !!doc.getElementById('home-ad'));
+  check('首页广告屏蔽默认开启', doc.getElementById('home-ad').classList.contains('is-on'));
+  check('首页广告屏蔽默认值已写入配置', store.sync.bfSettings.blockHomeAd === true,
+    JSON.stringify(store.sync.bfSettings.blockHomeAd));
+  doc.getElementById('home-ad').click();
+  await sleep(60);
+  check('首页广告屏蔽可关闭并保存', store.sync.bfSettings.blockHomeAd === false,
+    JSON.stringify(store.sync.bfSettings.blockHomeAd));
+  check('关闭后开关不再是选中态', !doc.getElementById('home-ad').classList.contains('is-on'));
+  doc.getElementById('home-ad').click();
+  await sleep(60);
+  check('再次点击可重新开启首页广告屏蔽', store.sync.bfSettings.blockHomeAd === true);
   check('弹窗不再包含「整行板块」开关', !doc.getElementById('sections'));
 
   // 总开关
@@ -168,6 +182,10 @@ async function testOptions() {
   check('每个分区一个「屏蔽」开关', doc.querySelectorAll('#types input[data-key]').length === 18,
     doc.querySelectorAll('#types input[data-key]').length);
   check('设置页包含「屏蔽首页顶部轮播横幅」', !!doc.getElementById('block-banner'));
+  check('设置页包含「首页广告屏蔽（不包含横幅和推广）」', !!doc.getElementById('block-home-ad'));
+  check('首页广告屏蔽默认勾选（默认开启）',
+    doc.getElementById('block-home-ad').checked === true,
+    String(doc.getElementById('block-home-ad').checked));
   check('设置页包含「屏蔽播放器页面的广告」开关', !!doc.getElementById('block-player-ad'));
   check('播放器页面屏蔽默认勾选（默认开启）',
     doc.getElementById('block-player-ad').checked === true,
@@ -304,6 +322,18 @@ async function testOptions() {
   bannerBox.dispatchEvent(new win.Event('change', { bubbles: true }));
   await sleep(60);
   check('轮播横幅开关已保存', store.sync.bfSettings.blockBanner === true);
+
+  // 首页广告（默认开启，独立开关）
+  const homeAdBox = doc.getElementById('block-home-ad');
+  check('首页广告屏蔽未设置过时回显为「开启」', homeAdBox.checked === true);
+  homeAdBox.checked = false;
+  homeAdBox.dispatchEvent(new win.Event('change', { bubbles: true }));
+  await sleep(60);
+  check('关闭首页广告屏蔽已保存', store.sync.bfSettings.blockHomeAd === false);
+  homeAdBox.checked = true;
+  homeAdBox.dispatchEvent(new win.Event('change', { bubbles: true }));
+  await sleep(60);
+  check('重新开启首页广告屏蔽已保存', store.sync.bfSettings.blockHomeAd === true);
 
   // 播放器页面屏蔽（独立开关，默认开启）
   const playerAdBox = doc.getElementById('block-player-ad');
